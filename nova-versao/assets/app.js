@@ -19,6 +19,80 @@
     return '<span class="badge ' + s[0] + '">' + s[1] + '</span>';
   }
 
+
+  /* ---------- Matrix: chuva de números + inicialização ---------- */
+  var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function matrixRain(canvas, density, speed) {
+    if (!canvas || reducedMotion) return function () {};
+    var ctx = canvas.getContext && canvas.getContext('2d'), raf = null, drops = [], cols = 0;
+    if (!ctx) return function () {};
+    var glyphs = '0123456789ABCDEFPIAUÍX7<>*+=';
+    function resize() {
+      canvas.width = canvas.clientWidth || window.innerWidth;
+      canvas.height = canvas.clientHeight || window.innerHeight;
+      cols = Math.max(8, Math.floor(canvas.width / density));
+      drops = Array.from({ length: cols }, function () { return Math.random() * -40; });
+    }
+    function frame() {
+      ctx.fillStyle = 'rgba(0,0,0,0.14)';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.font = '15px ui-monospace, Consolas, monospace';
+      for (var i = 0; i < cols; i++) {
+        var ch = glyphs[Math.floor(Math.random() * glyphs.length)];
+        var x = i * density, y = drops[i] * 18;
+        ctx.fillStyle = Math.random() > 0.975 ? '#eafff0' : '#00ff66';
+        ctx.fillText(ch, x, y);
+        if (y > canvas.height && Math.random() > 0.976) drops[i] = Math.random() * -20;
+        drops[i] += speed;
+      }
+      raf = requestAnimationFrame(frame);
+    }
+    resize(); frame();
+    window.addEventListener('resize', resize);
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) { cancelAnimationFrame(raf); raf = null; }
+      else if (!raf) frame();
+    });
+    return function stop() { cancelAnimationFrame(raf); };
+  }
+  matrixRain(document.getElementById('matrixRain'), 26, 0.55);
+  (function boot() {
+    var loader = document.getElementById('bootLoader');
+    if (!loader) return;
+    if (reducedMotion) { loader.classList.add('done'); return; }
+    var stopRain = matrixRain(document.getElementById('bootRain'), 20, 0.9);
+    var lines = [
+      '> inicializando PIAUÍ ANALYTICS X7…',
+      '> conectando IBGE · Banco Central · Open-Meteo [OK]',
+      '> carregando 224 municípios e 12 territórios [OK]',
+      '> calibrando Laboratório X7: Dijkstra · Monte Carlo · Pareto [OK]',
+      '> selo de fonte e frescor ativado [OK]',
+      '> sistema online. Bem-vindo, Thiago.'
+    ];
+    var log = document.getElementById('bootLog'), fill = document.getElementById('bootFill'),
+        pct = document.getElementById('bootPct'), start = Date.now(), DURATION = 2600, finished = false;
+    function finish() {
+      if (finished) return; finished = true;
+      fill.style.width = '100%'; pct.textContent = '100';
+      setTimeout(function () { loader.classList.add('done'); stopRain(); }, 220);
+    }
+    function step() {
+      var t = Math.min(1, (Date.now() - start) / DURATION);
+      var shown = Math.floor(t * lines.length);
+      log.textContent = lines.slice(0, shown).join('\n');
+      fill.style.width = Math.round(t * 100) + '%';
+      pct.textContent = Math.round(t * 100);
+      if (t < 1) setTimeout(step, 90); else finish();
+    }
+    step();
+    document.getElementById('bootSkip').addEventListener('click', finish);
+    loader.addEventListener('click', finish);
+    document.addEventListener('keydown', function (ev) {
+      if (!finished && (ev.key === 'Enter' || ev.key === 'Escape')) finish();
+    });
+    setTimeout(finish, DURATION + 1600); /* trava de segurança: nunca prende o usuário */
+  })();
+
   /* ---------- relógio ---------- */
   function tickClock() {
     var now = new Date();
@@ -114,7 +188,7 @@
       if (!a || !b) return '';
       var pa = project(a, w, h), pb = project(b, w, h);
       return '<line x1="' + pa[0] + '" y1="' + pa[1] + '" x2="' + pb[0] + '" y2="' + pb[1] +
-        '" stroke="rgba(90,162,255,.28)" stroke-width="1.2"/>';
+        '" stroke="rgba(0,255,102,.28)" stroke-width="1.2"/>';
     }).join('');
     var poles = D.poles.map(function (p) {
       var xy = project(p, w, h), r = p.name === 'Teresina' ? 8 : Math.max(3.5, Math.sqrt(p.pop2022) / 130);
@@ -124,7 +198,7 @@
         '" aria-label="' + esc(p.name) + '"><circle cx="' + xy[0] + '" cy="' + xy[1] + '" r="' + r.toFixed(1) + '"/>' + label + '</g>';
     }).join('');
     $('#heroMap').innerHTML = '<svg viewBox="0 0 ' + w + ' ' + h + '" aria-hidden="false">' +
-      '<polygon points="' + pts + '" fill="rgba(56,225,198,.07)" stroke="rgba(56,225,198,.5)" stroke-width="1.6"/>' +
+      '<polygon points="' + pts + '" fill="rgba(0,255,102,.07)" stroke="rgba(0,255,102,.55)" stroke-width="1.6"/>' +
       edges + poles + '</svg>';
     function showPole(name) {
       var p = D.poles.filter(function (x) { return x.name === name; })[0];
@@ -245,7 +319,7 @@
   /* ---------- gráficos SVG ---------- */
   function donut(el, parts) {
     var total = parts.reduce(function (s, p) { return s + p.value; }, 0), angle = -90, r = 74, cx = 100, cy = 100;
-    var colors = ['#38e1c6', '#ffb454', '#5aa2ff'];
+    var colors = ['#00ff66', '#ccff00', '#00c853'];
     var paths = parts.map(function (p, i) {
       var sweep = (p.value / total) * 360, a0 = angle * Math.PI / 180, a1 = (angle + sweep) * Math.PI / 180;
       angle += sweep;
@@ -278,7 +352,7 @@
     if (opts.band) {
       var upper = opts.band.map(function (p) { return X(p.x).toFixed(1) + ',' + Y(p.hi).toFixed(1); }).join(' ');
       var lower = opts.band.slice().reverse().map(function (p) { return X(p.x).toFixed(1) + ',' + Y(p.lo).toFixed(1); }).join(' ');
-      band = '<polygon points="' + upper + ' ' + lower + '" fill="rgba(90,162,255,.18)"/>';
+      band = '<polygon points="' + upper + ' ' + lower + '" fill="rgba(0,255,102,.16)"/>';
     }
     var lines = series.map(function (s) {
       var pts = s.points.map(function (p) { return X(p.x).toFixed(1) + ',' + Y(p.y).toFixed(1); }).join(' ');
@@ -296,7 +370,7 @@
       '<text x="6" y="' + (Y(min) + 4) + '" font-size="11">' + min.toFixed(opts.digits || 0).replace('.', ',') + '</text>' +
       band + lines + labels + '</svg>';
   }
-  lineChart($('#idhChart'), [{ color: '#38e1c6', points: [
+  lineChart($('#idhChart'), [{ color: '#00ff66', points: [
     { x: 2000, y: 0.480 }, { x: 2010, y: 0.580 }, { x: 2020, y: 0.710 }, { x: 2021, y: 0.690 }] }],
     { min: 0.42, max: 0.76, digits: 3, label: 'Evolução do IDH estadual' });
 
@@ -312,7 +386,7 @@
     $('#lrfRclOut').textContent = $('#lrfRcl').value.replace('.', ',') + '% a.a.';
     $('#lrfDclOut').textContent = $('#lrfDcl').value.replace('.', ',') + '% a.a.';
     var rows = LAB.lrfProjection({ startYear: 2025, years: 5, rcl: 19.5, dcl: 10.93, rclGrowth: rclG, dclGrowth: dclG });
-    lineChart($('#lrfChart'), [{ color: '#ffb454', points: rows.map(function (r) { return { x: r.year, y: r.ratio }; }) }],
+    lineChart($('#lrfChart'), [{ color: '#ccff00', points: rows.map(function (r) { return { x: r.year, y: r.ratio }; }) }],
       { min: 0, max: Math.max(90, rows[rows.length - 1].ratio * 1.15), digits: 0, unit: '%', label: 'Trajetória DCL sobre RCL' });
     var last = rows[rows.length - 1];
     $('#lrfVerdict').textContent = 'Em 2030, neste cenário, a DCL chegaria a ' +
@@ -351,7 +425,7 @@
     $('#mcVolOut').textContent = $('#mcVol').value.replace('.', ',') + '%';
     var rows = LAB.monteCarlo({ start: 80.9, startYear: 2025, years: 10, paths: 500, mean: mean, vol: vol, seed: 20261219 });
     lineChart($('#mcChart'),
-      [{ color: '#38e1c6', points: rows.map(function (r) { return { x: r.year, y: r.p50 }; }) }],
+      [{ color: '#00ff66', points: rows.map(function (r) { return { x: r.year, y: r.p50 }; }) }],
       { band: rows.map(function (r) { return { x: r.x || r.year, lo: r.p10, hi: r.p90 }; }),
         digits: 0, label: 'Bandas P10, P50 e P90 do PIB simulado' });
     var last = rows[rows.length - 1];
@@ -388,7 +462,7 @@
       var x = pad + ((r.cost - 3) / 7) * (w - pad * 1.5);
       var y = h - pad - ((r.score - 3) / 7) * (h - pad * 1.6);
       return '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + (r.frontier ? 9 : 6) +
-        '" fill="' + (r.frontier ? '#d3a6ff' : '#5aa2ff') + '" opacity="0.9"><title>' + esc(r.name) +
+        '" fill="' + (r.frontier ? '#00ff66' : '#00c853') + '" opacity="0.9"><title>' + esc(r.name) +
         ' · nota ' + r.score.toFixed(2).replace('.', ',') + ' · custo relativo ' + r.cost + '</title></circle>' +
         '<text x="' + (x + 12).toFixed(1) + '" y="' + (y + 4).toFixed(1) + '" font-size="11">' + esc(r.name.split(' +')[0]) + '</text>';
     }).join('');

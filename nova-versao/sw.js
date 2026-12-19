@@ -1,7 +1,7 @@
 /* Piauí Analytics X7 — service worker escopado SOMENTE nesta subpasta.
    Cache versionado dos arquivos próprios; APIs públicas nunca são
    cacheadas como se fossem dado ao vivo. */
-const CACHE = 'piaui-x7-nova-versao-v1';
+const CACHE = 'piaui-x7-nova-versao-v2-matrix';
 const CORE = [
   './',
   './index.html',
