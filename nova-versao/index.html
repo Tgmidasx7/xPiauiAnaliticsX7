@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-variant="portal">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>x Piauí Analitics X7 — Nova Versão</title>
+<meta name="description" content="Piauí Analytics X7 — sala de situação pública do Piauí e de Teresina: indicadores com fonte e período, telemetria Gov-BR, territórios, municípios e laboratório estratégico de simulações.">
+<meta name="theme-color" content="#070b1a">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://servicodados.ibge.gov.br https://api.bcb.gov.br https://api.open-meteo.com; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="assets/styles.css">
+<script src="assets/data.js" defer></script>
+<script src="assets/lab.js" defer></script>
+<script src="assets/live.js" defer></script>
+<script src="assets/app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#conteudo">Pular para o conteúdo</a>
+<div class="aurora" aria-hidden="true"><span></span><span></span><span></span></div>
+
+<header class="topbar">
+  <a class="brand" href="#visao" aria-label="Piauí Analytics X7 — início">
+    <img src="assets/icon.svg" alt="" width="38" height="38">
+    <span><strong>Piauí Analytics <em>X7</em></strong><small>Sala de Situação Pública</small></span>
+  </a>
+  <nav class="topnav" aria-label="Seções">
+    <a href="#visao">Visão</a><a href="#aovivo">Ao vivo</a><a href="#territorios">Territórios</a>
+    <a href="#municipios">Municípios</a><a href="#economia">Economia</a><a href="#social">Social</a>
+    <a href="#laboratorio">Laboratório X7</a><a href="#fontes">Fontes</a>
+  </nav>
+  <div class="topactions">
+    <button id="openPalette" class="btn ghost" type="button" aria-haspopup="dialog">Buscar <kbd>Ctrl K</kbd></button>
+    <button id="toggleContrast" class="btn ghost" type="button" aria-pressed="false">Contraste</button>
+    <button id="installBtn" class="btn primary hidden" type="button">Instalar app</button>
+  </div>
+</header>
+
+<main id="conteudo">
+  <!-- HERO -->
+  <section id="visao" class="hero section">
+    <div class="hero-copy">
+      <p class="eyebrow">Nova versão · portal X Piauí Analitics X7</p>
+      <h1>O Piauí inteiro,<br><span class="grad">com fonte, período e método.</span></h1>
+      <p class="lead">Indicadores do estado e de Teresina com selo de origem em cada número, telemetria pública Gov-BR com horário e estado do dado, os 12 territórios, os 224 municípios e um laboratório estratégico de simulações — rotulado como simulação, sem promessa disfarçada de fato.</p>
+      <div class="hero-cta">
+        <a class="btn primary big" href="#aovivo">Ver telemetria ao vivo</a>
+        <a class="btn ghost big" href="#laboratorio">Abrir Laboratório X7</a>
+        <a class="btn ghost big" href="https://tgmidasx7.github.io/xPiauiAnaliticsX7/">Versão original</a>
+      </div>
+      <ul class="trust">
+        <li>Sem login e sem coleta</li><li>Nenhum segredo no navegador</li>
+        <li>Favoritos só neste aparelho</li><li>Funciona offline após a 1ª visita</li>
+      </ul>
+      <p class="clockline"><span id="clockDate">—</span> · <strong id="clockTime">--:--:--</strong> <span class="muted">(America/Fortaleza)</span></p>
+    </div>
+    <div class="hero-map card">
+      <div class="card-head"><h2>Mapa vivo dos polos</h2><span class="badge sim">projeção WGS84 simplificada</span></div>
+      <div id="heroMap" class="mapwrap" role="img" aria-label="Mapa esquemático do Piauí com os principais polos municipais"></div>
+      <p class="muted small" id="mapHint">Toque num polo para ver população (Censo 2022), território e papel regional.</p>
+      <div id="mapDetail" class="mapdetail" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <section class="section" aria-label="Indicadores principais">
+    <div class="section-head"><h2>Indicadores principais</h2>
+      <p>Cada cartão mostra valor, período, status e fonte clicável. Marque ★ para favoritar neste aparelho.</p></div>
+    <div class="toolbar">
+      <label class="searchbox"><span class="sr">Buscar indicador</span>
+        <input id="indicatorSearch" type="search" placeholder="Buscar indicador, tema ou fonte…  ( / )" autocomplete="off"></label>
+      <div class="toolbar-actions">
+        <button id="exportCsv" class="btn ghost" type="button">Exportar CSV</button>
+        <button id="exportJson" class="btn ghost" type="button">Dossiê JSON</button>
+        <button id="exportMd" class="btn ghost" type="button">Relatório .md</button>
+        <button id="printBtn" class="btn ghost" type="button">Imprimir</button>
+      </div>
+    </div>
+    <div id="favoritesBar" class="favbar hidden" aria-live="polite"></div>
+    <div id="kpiGrid" class="kpi-grid"></div>
+    <p id="kpiEmpty" class="muted hidden">Nenhum indicador encontrado para essa busca.</p>
+  </section>
+
+  <!-- AO VIVO -->
+  <section id="aovivo" class="section">
+    <div class="section-head"><h2>Telemetria Gov-BR</h2>
+      <p>O selo diz a verdade sobre cada dado: <span class="badge live">ao vivo</span> consultado agora ·
+      <span class="badge snap">snapshot</span> coleta automática de 6 em 6 h ·
+      <span class="badge fall">fallback</span> última base válida · <span class="badge static">estático</span> valor de referência.
+      Dado com data futura ou fora de faixa é rejeitado, nunca exibido como fato.</p></div>
+    <div class="live-grid" id="liveGrid">
+      <article class="card livecard"><div class="card-head"><h3>Clima · Teresina</h3><span class="badge static" data-live-badge="weather">estático</span></div>
+        <p class="livevalue" data-live="weather">—</p><p class="muted small" data-live-sub="weather">Open-Meteo · aguardando sincronização</p></article>
+      <article class="card livecard"><div class="card-head"><h3>Selic meta</h3><span class="badge static" data-live-badge="selic">estático</span></div>
+        <p class="livevalue" data-live="selic">—</p><p class="muted small" data-live-sub="selic">Banco Central SGS 432</p></article>
+      <article class="card livecard"><div class="card-head"><h3>IPCA mensal</h3><span class="badge static" data-live-badge="ipca">estático</span></div>
+        <p class="livevalue" data-live="ipca">—</p><p class="muted small" data-live-sub="ipca">Banco Central SGS 433</p></article>
+      <article class="card livecard"><div class="card-head"><h3>Dólar PTAX</h3><span class="badge static" data-live-badge="usd">estático</span></div>
+        <p class="livevalue" data-live="usd">—</p><p class="muted small" data-live-sub="usd">Banco Central SGS 1</p></article>
+      <article class="card livecard"><div class="card-head"><h3>Municípios do PI</h3><span class="badge static" data-live-badge="ibge">estático</span></div>
+        <p class="livevalue" data-live="ibge">224</p><p class="muted small" data-live-sub="ibge">IBGE Localidades · UF 22</p></article>
+      <article class="card livecard"><div class="card-head"><h3>Snapshot OSINT</h3><span class="badge static" data-live-badge="snapshot">estático</span></div>
+        <p class="livevalue" data-live="snapshot">—</p><p class="muted small" data-live-sub="snapshot">Coleta automática do painel canônico</p></article>
+    </div>
+    <div class="toolbar"><button id="syncNow" class="btn primary" type="button">Sincronizar agora</button>
+      <p class="muted small" id="syncStatus" aria-live="polite">A sincronização consulta apenas APIs públicas oficiais, sem chave e sem enviar dado pessoal.</p></div>
+    <article class="card">
+      <div class="card-head"><h3>Terminal de notícias públicas</h3><span class="badge snap">snapshot + curadoria</span></div>
+      <p class="muted small">Títulos do snapshot automático (feeds oficiais e imprensa local). O clique abre a fonte original; nada é incorporado nem rastreado aqui.</p>
+      <ul id="newsList" class="newslist"><li class="muted">Carregando notícias do snapshot…</li></ul>
+    </article>
+  </section>
+
+  <!-- TERRITÓRIOS -->
+  <section id="territorios" class="section">
+    <div class="section-head"><h2>Os 12 Territórios de Desenvolvimento</h2>
+      <p>Regionalização oficial de planejamento (224 municípios). Toque num território para ver vocação, logística e desafio.</p></div>
+    <div id="territoryGrid" class="territory-grid"></div>
+    <article class="card" id="territoryDetail" aria-live="polite"></article>
+  </section>
+
+  <!-- MUNICÍPIOS -->
+  <section id="municipios" class="section">
+    <div class="section-head"><h2>Municípios &amp; comparador</h2>
+      <p>Polos com população do Censo 2022 e coordenadas reais. Sincronize a lista oficial dos 224 municípios direto do IBGE quando quiser conferir nomes e códigos.</p></div>
+    <div class="toolbar">
+      <button id="syncMunicipios" class="btn primary" type="button">Sincronizar 224 municípios (IBGE)</button>
+      <p class="muted small" id="munStatus" aria-live="polite">Base local: 16 polos catalogados na ontologia do painel.</p>
+    </div>
+    <div class="grid2">
+      <article class="card">
+        <div class="card-head"><h3>Comparador de polos</h3><span class="badge static">Censo 2022</span></div>
+        <div class="compare-selects">
+          <label>Polo A <select id="compareA"></select></label>
+          <button id="swapCompare" class="btn ghost" type="button" aria-label="Inverter comparação">⇄</button>
+          <label>Polo B <select id="compareB"></select></label>
+        </div>
+        <div id="compareResult" aria-live="polite"></div>
+      </article>
+      <article class="card">
+        <div class="card-head"><h3>Maiores polos</h3><span class="badge static">habitantes · 2022</span></div>
+        <div id="poleChart"></div>
+        <details><summary>Tabela dos dados do gráfico</summary><div id="poleTable"></div></details>
+      </article>
+    </div>
+    <article class="card">
+      <div class="card-head"><h3>Diretório de polos</h3><span class="muted small" id="munCount"></span></div>
+      <label class="searchbox"><span class="sr">Buscar município</span>
+        <input id="munSearch" type="search" placeholder="Buscar polo ou município sincronizado…" autocomplete="off"></label>
+      <div id="munGrid" class="mun-grid"></div>
+    </article>
+  </section>
+
+  <!-- ECONOMIA -->
+  <section id="economia" class="section">
+    <div class="section-head"><h2>Economia, fiscal &amp; energia</h2>
+      <p>PIB, contas públicas sob a LRF e a matriz renovável — com simulador fiscal transparente: premissas visíveis, resultado rotulado.</p></div>
+    <div class="grid3">
+      <article class="card"><div class="card-head"><h3>Composição do PIB</h3><span class="badge verify">a verificar</span></div>
+        <div id="pibChart"></div><p class="muted small">Serviços 71,7% · Agropecuária 18,0% · Indústria 10,3% (proporções do painel; conferir Contas Regionais IBGE).</p></article>
+      <article class="card"><div class="card-head"><h3>Energia renovável</h3><span class="badge verify">a verificar</span></div>
+        <p class="livevalue">3º do Brasil</p>
+        <p>3,5 GW eólicos + 1,46 GW solares em operação, matriz elétrica acima de 95% limpa, com expansão em obras no litoral e na Chapada do Araripe.</p>
+        <p class="muted small">Fonte citada no painel: ANEEL. Conferir capacidade vigente antes de publicar.</p></article>
+      <article class="card"><div class="card-head"><h3>Emprego formal</h3><span class="badge verify">a verificar</span></div>
+        <p class="livevalue">+21.022 vagas</p>
+        <p>Novo Caged 2025 no Piauí (+5,81%), com Teresina respondendo por +9.646 postos. Agro, energia e infraestrutura puxam o saldo.</p>
+        <p class="muted small">Fonte citada no painel: MTE / Seplan-PI.</p></article>
+    </div>
+    <article class="card">
+      <div class="card-head"><h3>Simulador fiscal LRF — trajetória DCL/RCL 2025–2030</h3><span class="badge sim">simulação</span></div>
+      <p class="muted small">Base: DCL R$ 10,93 bi e RCL R$ 19,5 bi (56,1%; teto da LRF: 200%). Mova as premissas e veja a trajetória — é modelo exploratório, não previsão oficial.</p>
+      <div class="sliders">
+        <label>Crescimento da RCL <output id="lrfRclOut">7,0% a.a.</output>
+          <input id="lrfRcl" type="range" min="0" max="15" step="0.5" value="7"></label>
+        <label>Crescimento da DCL <output id="lrfDclOut">12,0% a.a.</output>
+          <input id="lrfDcl" type="range" min="0" max="25" step="0.5" value="12"></label>
+      </div>
+      <div id="lrfChart"></div>
+      <p id="lrfVerdict" class="verdict" aria-live="polite"></p>
+      <details><summary>Tabela da projeção</summary><div id="lrfTable"></div></details>
+    </article>
+  </section>
+
+  <!-- SOCIAL -->
+  <section id="social" class="section">
+    <div class="section-head"><h2>Educação, segurança &amp; desenvolvimento humano</h2>
+      <p>Séries sociais com a mesma regra: número sem fonte e período não entra como fato.</p></div>
+    <div class="grid3" id="socialGrid"></div>
+    <article class="card">
+      <div class="card-head"><h3>Evolução do IDH estadual</h3><span class="badge verify">a verificar</span></div>
+      <div id="idhChart"></div>
+      <p class="muted small">0,480 (2000) → 0,690 (2021), com pico de 0,710 em 2020 segundo o painel. IDH estadual não se compara direto ao IDHM municipal de Teresina (0,751 em 2010) sem ajuste de série. Fonte citada: PNUD / AtlasDH.</p>
+    </article>
+  </section>
+
+  <!-- LABORATÓRIO -->
+  <section id="laboratorio" class="section">
+    <div class="section-head"><h2>Laboratório Estratégico X7</h2>
+      <p>Herdeiro do motor Ultron da geração anterior, refeito e honesto: <strong>tudo aqui é simulação determinística no seu navegador</strong>, com premissas visíveis e resultado reproduzível. Nenhum dado sai do aparelho.</p></div>
+
+    <div class="grid2">
+      <article class="card">
+        <div class="card-head"><h3>Rota entre polos · Dijkstra</h3><span class="badge sim">simulação</span></div>
+        <p class="muted small">Menor caminho sobre a malha de polos; distância rodoviária estimada = geodésica (Haversine) × 1,25. Não é roteirizador de trânsito.</p>
+        <div class="compare-selects">
+          <label>Origem <select id="routeFrom"></select></label>
+          <label>Destino <select id="routeTo"></select></label>
+        </div>
+        <button id="routeBtn" class="btn primary" type="button">Calcular menor rota</button>
+        <div id="routeResult" aria-live="polite"></div>
+      </article>
+
+      <article class="card">
+        <div class="card-head"><h3>Monte Carlo · PIB 2025–2035</h3><span class="badge sim">simulação</span></div>
+        <p class="muted small">500 trajetórias com semente fixa (reproduzível). Bandas P10/P50/P90 sobre o PIB de R$ 80,9 bi (2023). Modelo exploratório, não projeção oficial.</p>
+        <div class="sliders">
+          <label>Crescimento médio <output id="mcMeanOut">3,0% a.a.</output>
+            <input id="mcMean" type="range" min="-2" max="8" step="0.5" value="3"></label>
+          <label>Volatilidade <output id="mcVolOut">2,5%</output>
+            <input id="mcVol" type="range" min="0.5" max="6" step="0.5" value="2.5"></label>
+        </div>
+        <button id="mcBtn" class="btn primary" type="button">Rodar 500 trajetórias</button>
+        <div id="mcChart"></div>
+        <p id="mcVerdict" class="verdict" aria-live="polite"></p>
+      </article>
+    </div>
+
+    <article class="card">
+      <div class="card-head"><h3>Otimizador de investimentos · Pareto 5D</h3><span class="badge sim">simulação</span></div>
+      <p class="muted small">Oito frentes estratégicas pontuadas de 0 a 10 em impacto, emprego, energia limpa, interiorização e viabilidade (notas do modelo, não medição oficial). Ajuste os pesos: a fronteira de Pareto mostra o que nenhum outro cenário domina em tudo.</p>
+      <div class="sliders weights" id="paretoWeights"></div>
+      <div class="grid2">
+        <div id="paretoChart"></div>
+        <div id="paretoRanking" aria-live="polite"></div>
+      </div>
+    </article>
+  </section>
+
+  <!-- FONTES -->
+  <section id="fontes" class="section">
+    <div class="section-head"><h2>Fontes &amp; método</h2>
+      <p>Governança visível: status de cada indicador, fonte primária e o que ainda precisa de conferência antes de virar publicação.</p></div>
+    <article class="card">
+      <div class="legend">
+        <span><span class="badge official">oficial</span> série publicada pela instituição</span>
+        <span><span class="badge estimate">estimativa</span> projeção/estimativa oficial</span>
+        <span><span class="badge verify">a verificar</span> citado no painel, conferir na fonte</span>
+        <span><span class="badge sim">simulação</span> modelo do Laboratório X7</span>
+      </div>
+      <div class="tablewrap"><table id="sourcesTable">
+        <thead><tr><th>Indicador</th><th>Valor</th><th>Período</th><th>Status</th><th>Fonte</th></tr></thead>
+        <tbody></tbody></table></div>
+    </article>
+    <div class="grid2">
+      <article class="card"><h3>Privacidade por desenho</h3>
+        <ul class="plain">
+          <li>Sem login, sem analytics, sem rastreador, sem cookie de terceiro.</li>
+          <li>Favoritos e contraste ficam só no seu navegador; apague quando quiser.</li>
+          <li>Consultas ao vivo vão direto às APIs públicas oficiais (IBGE, BCB, Open-Meteo), sem chave.</li>
+          <li>Módulos visuais de “câmera” das versões anteriores eram demonstração; aqui só entram dados públicos agregados.</li>
+        </ul>
+        <button id="clearLocal" class="btn ghost" type="button">Apagar favoritos e preferências locais</button>
+      </article>
+      <article class="card"><h3>Ecossistema Piauí Analytics</h3>
+        <ul class="plain" id="ecosystemLinks"></ul>
+        <p class="muted small">As versões originais continuam no ar, intactas. Esta é a nova versão em sublink, para testar antes de virar principal.</p>
+      </article>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <p><strong>Piauí Analytics X7</strong> · nova versão em sublink · dados públicos com fonte e período · simulações rotuladas</p>
+  <p class="muted small">Confira sempre a fonte primária antes de usar qualquer número em decisão ou publicação. <span id="buildInfo"></span></p>
+</footer>
+
+<div id="palette" class="palette hidden" role="dialog" aria-modal="true" aria-label="Paleta de comandos">
+  <div class="palette-box">
+    <input id="paletteInput" type="search" placeholder="Ir para seção, indicador ou ação…" autocomplete="off" aria-label="Buscar comando">
+    <ul id="paletteList" role="listbox" aria-label="Comandos"></ul>
+    <p class="muted small">↑ ↓ navegar · Enter abrir · Esc fechar</p>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+</body>
+</html>
